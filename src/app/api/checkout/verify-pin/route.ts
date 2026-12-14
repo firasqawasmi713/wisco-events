@@ -53,13 +53,17 @@ export async function POST(request: Request) {
       quantity: edgeRes.data.quantity,
     });
 
+    const isHttps =
+      request.url.startsWith("https://") ||
+      request.headers.get("x-forwarded-proto") === "https";
+
     response.cookies.set(
       "wisco_checkout_token",
       `${edgeRes.data.otpId}.${edgeRes.data.verificationToken}`,
       {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: isHttps,
         path: "/api/checkout",
         maxAge: 60 * 30,
       }
